@@ -26,8 +26,21 @@ Cload out 0 10f
 
 .control
 run
-plot v(a) v(b)+2 v(out)+4
-.endc
 
-.end
+* Timing characterization
+meas tran tphl trig v(a) val=0.9 rise=1 targ v(out) val=0.9 fall=1
+meas tran tplh trig v(b) val=0.9 fall=1 targ v(out) val=0.9 rise=1
+meas tran trise trig v(out) val=0.18 rise=1 targ v(out) val=1.62 rise=1
+meas tran tfall trig v(out) val=1.62 fall=1 targ v(out) val=0.18 fall=1
+
+* Power characterization
+let pwr = -v(vdd)*i(vdd)
+meas tran pavg avg pwr from=0 to=40n
+meas tran energy integ pwr from=0 to=40n
+
+* Waveforms
+plot v(a) v(b)+2 v(out)+4
+plot pwr
+
+.endc
 
