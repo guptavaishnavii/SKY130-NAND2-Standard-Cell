@@ -1,0 +1,46 @@
+* SKY130 CMOS NAND Gate
+
+.temp 27
+
+.lib "sky130_fd_pr/models/sky130.lib.spice" ff
+
+* PMOS transistors in parallel
+XP1 out a vdd vdd sky130_fd_pr__pfet_01v8 w=0.84 l=0.15
+XP2 out b vdd vdd sky130_fd_pr__pfet_01v8 w=0.84 l=0.15
+
+* NMOS transistors in series
+XN1 out a net1 0 sky130_fd_pr__nfet_01v8 w=0.72 l=0.15
+XN2 net1 b 0 0 sky130_fd_pr__nfet_01v8 w=0.72 l=0.15
+
+* Supply voltage
+Vdd vdd 0 1.8
+
+* Input signals
+VA a 0 PULSE(0 1.8 20n 0.1n 0.1n 20n 40n)
+VB b 0 PULSE(0 1.8 10n 0.1n 0.1n 20n 40n)
+
+* Load capacitance
+Cload out 0 10f
+
+.tran 10p 40n
+
+.control
+run
+
+* Timing characterization
+meas tran tphl trig v(a) val=0.9 rise=1 targ v(out) val=0.9 fall=1
+meas tran tplh trig v(b) val=0.9 fall=1 targ v(out) val=0.9 rise=1
+meas tran trise trig v(out) val=0.18 rise=1 targ v(out) val=1.62 rise=1
+meas tran tfall trig v(out) val=1.62 fall=1 targ v(out) val=0.18 fall=1
+
+* Power characterization
+let pwr = -v(vdd)*i(vdd)
+meas tran pavg avg pwr from=0 to=40n
+meas tran energy integ pwr from=0 to=40n
+
+* Waveforms
+plot v(a) v(b)+2 v(out)+4
+plot pwr
+
+.endc
+
