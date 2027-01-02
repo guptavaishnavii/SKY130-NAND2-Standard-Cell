@@ -1,0 +1,26 @@
+* Xschem NAND2 schematic verification
+
+.temp 27
+
+.lib "sky130_fd_pr/models/sky130.lib.spice" tt
+
+.include schematic_netlist/nand2_cell.spice
+
+XU1 a b out vdd 0 nand2
+
+Vdd vdd 0 1.8
+
+VA a 0 PULSE(0 1.8 20n 0.1n 0.1n 20n 40n)
+VB b 0 PULSE(0 1.8 10n 0.1n 0.1n 20n 40n)
+
+Cload out 0 10f
+
+.tran 10p 40n
+
+.control
+run
+plot v(a) v(b)+2 v(out)+4
+.endc
+
+.end
+
