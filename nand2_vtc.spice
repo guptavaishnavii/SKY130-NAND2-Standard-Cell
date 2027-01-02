@@ -1,0 +1,41 @@
+* SKY130 NAND2 VTC Analysis
+
+.temp 27
+
+.lib "sky130_fd_pr/models/sky130.lib.spice" tt
+
+XP1 out a vdd vdd sky130_fd_pr__pfet_01v8 w=0.84 l=0.15
+XP2 out b vdd vdd sky130_fd_pr__pfet_01v8 w=0.84 l=0.15
+
+XN1 out a net1 0 sky130_fd_pr__nfet_01v8 w=0.72 l=0.15
+XN2 net1 b 0 0 sky130_fd_pr__nfet_01v8 w=0.72 l=0.15
+
+Vdd vdd 0 1.8
+VA a 0 0
+VB b 0 1.8
+
+Cload out 0 10f
+
+.control
+dc VA 0 1.8 0.001
+
+let gain = deriv(v(out))
+
+meas dc vm when v(out)=v(a)
+meas dc vil find v(a) when gain=-1 fall=1
+meas dc vih find v(a) when gain=-1 rise=1
+meas dc voh find v(out) when gain=-1 fall=1
+meas dc vol find v(out) when gain=-1 rise=1
+
+let nml = vil - vol
+let nmh = voh - vih
+print nml
+print nmh
+
+let abs_gain = abs(gain)
+meas dc maxgain max abs_gain
+
+plot v(out) v(a)
+plot gain
+
+.endc
